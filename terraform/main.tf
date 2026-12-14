@@ -264,6 +264,98 @@ resource "aws_s3_bucket_public_access_block" "artifacts" {
   restrict_public_buckets = true
 }
 
+# ---- Demo data ------------------------------------------------------------
+# One bucket per dataset under ../data, filled with the files in that folder.
+# Point the Athena table and the Bedrock knowledge bases at these buckets.
+
+data "aws_caller_identity" "current" {}
+
+locals {
+  # Dataset name => folder under ../data.
+  demo_datasets = var.create_demo_data_buckets ? {
+    arcos = "arcos"
+    cfr   = "cfr"
+    dea6  = "dea6-reports"
+  } : {}
+
+  demo_data_dir = "${path.module}/../data"
+
+  # Bucket names must be unique across all of AWS, so the account ID is
+  # appended unless a name is given in demo_data_bucket_names.
+  demo_bucket_names = {
+    for name, dir in local.demo_datasets :
+    name => lookup(
+      var.demo_data_bucket_names,
+      name,
+      "${var.project_name}-${var.environment}-${name}-${data.aws_caller_identity.current.account_id}"
+    )
+  }
+
+  # Every file in every dataset folder, keyed "dataset/path". Dotfiles such as
+  # .gitkeep are skipped.
+  demo_files = merge([
+    for name, dir in local.demo_datasets : {
+      for file in fileset("${local.demo_data_dir}/${dir}", "**") :
+      "${name}/${file}" => {
+        dataset = name
+        key     = file
+        source  = "${local.demo_data_dir}/${dir}/${file}"
+      }
+      if !startswith(basename(file), ".")
+    }
+  ]...)
+
+  demo_content_types = {
+    csv = "text/csv"
+    pdf = "application/pdf"
+    txt = "text/plain"
+  }
+}
+
+resource "aws_s3_bucket" "demo_data" {
+  for_each = local.demo_datasets
+
+  bucket = local.demo_bucket_names[each.key]
+
+  # Lets "terraform destroy" remove the bucket with its files. The files are
+  # copies of what is in ../data, so nothing is lost.
+  force_destroy = true
+
+  tags = merge(local.common_tags, {
+    Name    = local.demo_bucket_names[each.key]
+    Dataset = each.key
+  })
+}
+
+resource "aws_s3_bucket_public_access_block" "demo_data" {
+  for_each = aws_s3_bucket.demo_data
+
+  bucket = each.value.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_object" "demo_data" {
+  for_each = local.demo_files
+
+  bucket = aws_s3_bucket.demo_data[each.value.dataset].id
+  key    = each.value.key
+  source = each.value.source
+
+  # Re-uploads a file when its content changes.
+  source_hash = filemd5(each.value.source)
+
+  # Files with no extension (the case reports) are plain text.
+  content_type = lookup(
+    local.demo_content_types,
+    lower(element(reverse(split(".", basename(each.value.key))), 0)),
+    "text/plain"
+  )
+}
+
 resource "aws_instance" "app" {
   ami                         = local.ami_id
   instance_type               = var.ec2_instance_type

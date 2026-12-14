@@ -38,6 +38,8 @@ The repo currently contains:
 - `requirements.txt`: runtime dependencies
 - `requirements-dev.txt`: developer and test tooling
 - `ARCHITECTURE.md`: architecture overview, repository map, and end-to-end workflow
+- `data/`: demo data that Terraform uploads to S3
+- `lambda/`: source and settings for the Lambda functions the app calls
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the detailed AWS architecture, repository map, and end-to-end flow.
 
@@ -164,6 +166,8 @@ The expected security posture is:
 
 - [ARCHITECTURE.md](ARCHITECTURE.md): system overview, repository map, data flow, and end-to-end explanation
 - [DATA_SOURCES.md](DATA_SOURCES.md): expected source types, schemas, and safe data-handling guidance
+- [data/README.md](data/README.md): the demo data, where it comes from, and how to connect it after deployment
+- [lambda/README.md](lambda/README.md): the Lambda functions, their settings, and the Athena table and knowledge bases they rely on
 
 ## Contributing
 

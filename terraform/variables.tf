@@ -111,3 +111,15 @@ variable "report_model_id" {
   type        = string
   default     = "us.anthropic.claude-sonnet-4-6"
 }
+
+variable "create_demo_data_buckets" {
+  description = "Whether to create the demo data buckets and upload the files under ../data."
+  type        = bool
+  default     = true
+}
+
+variable "demo_data_bucket_names" {
+  description = "Optional bucket names keyed by dataset (arcos, cfr, dea6). A dataset left out gets a name built from the project, environment, dataset and AWS account ID."
+  type        = map(string)
+  default     = {}
+}

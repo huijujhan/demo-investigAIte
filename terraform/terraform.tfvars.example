@@ -13,6 +13,9 @@ create_artifacts_bucket = true
 artifact_bucket_name = "investigaite-artifacts-dev"
 enable_alb = false
 
+create_demo_data_buckets = true
+# demo_data_bucket_names = { arcos = "my-arcos-bucket" }
+
 arcos_lambda_name = "arcos-nl-sql-handler"
 dea6_lambda_name = "dea6-bedrock-kb-handler"
 intent_model_id = "us.anthropic.claude-sonnet-4-6"

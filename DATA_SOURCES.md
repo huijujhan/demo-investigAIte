@@ -90,7 +90,7 @@ The application should be able to work with the following data patterns:
 
 ## Data handling expectations
 
-- keep raw source data outside the repo unless it is sanitized and explicitly approved
+- keep raw source data outside the repo unless it is sanitized, synthetic or public, and explicitly approved
 - prefer bucket or object references over embedding sensitive records in code
 - keep schema documentation separate from live production data
 - treat all source data as environment-specific and subject to least-privilege access
@@ -108,8 +108,11 @@ These names are illustrative and should be aligned to the real AWS environment d
 
 ## Repository guidance
 
-The repo should not include raw production or public-regulated data. When adding test fixtures, use:
+The repo includes a small demo dataset in [data](data/README.md) so the app can be run end to end. Terraform uploads it to S3.
+
+The repo should not include raw production data. When adding to the demo data or test fixtures, use:
 
 - synthetic sample data
 - de-identified record sets
+- publicly released data
 - minimal examples that preserve schema shape without exposing real identifiers

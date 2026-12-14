@@ -12,6 +12,7 @@ The baseline is designed around the current repo assumptions:
 - Bedrock and Lambda access through the AWS SDK
 - optional ALB front-end toggle for alternate ingress patterns
 - CloudWatch logging and S3 artifact storage support
+- one S3 bucket per demo dataset, filled from the [data](../data/README.md) folder
 
 This is intentionally a current-state starting point, not a production-grade reference design. The live AWS environment should be validated against the actual deployed resources before using this as the authoritative source of truth.
 
@@ -31,7 +32,7 @@ flowchart LR
 
 ## Files
 
-- `main.tf` — VPC, subnets, security groups, EC2, IAM role, log group, and optional S3 bucket
+- `main.tf` — VPC, subnets, security groups, EC2, IAM role, log group, optional S3 bucket, and the demo data buckets with their files
 - `variables.tf` — configurable deployment inputs
 - `outputs.tf` — key values for validation and handoff
 - `terraform.tfvars.example` — example variable values for a new deployment
@@ -186,6 +187,7 @@ Review:
 - EC2 instance creation
 - CloudWatch log group
 - optional S3 bucket creation
+- demo data buckets and one upload per file under `data/`
 
 ### 7. Apply the environment
 
@@ -201,7 +203,19 @@ Apply complete! Resources: 9 added, 0 changed, 0 destroyed.
 
 When prompted, confirm the apply. This creates the validation environment from the current repo baseline.
 
-### 8. Validate the deployed app
+### 8. Connect the demo data
+
+The apply creates a bucket for each dataset and uploads the files from the `data` folder. List the bucket names with:
+
+```bash
+terraform output demo_data_buckets
+```
+
+Bucket names end with your AWS account ID so they are unique. To choose your own, set `demo_data_bucket_names` in `terraform.tfvars`. To skip the buckets, set `create_demo_data_buckets = false`.
+
+Terraform does not index the files or deploy the Lambda functions. Follow [lambda/README.md](../lambda/README.md) to create the Athena table, the Bedrock knowledge bases and the functions.
+
+### 9. Validate the deployed app
 
 Once the EC2 instance is available, connect to it and check the service:
 
@@ -231,7 +245,7 @@ A successful service check usually looks like this:
    Active: active (running) since ...
 ```
 
-### 9. Tear down the validation environment
+### 10. Tear down the validation environment
 
 When validation is complete, tear down the test deployment to avoid leaving AWS resources running:
 
@@ -245,7 +259,7 @@ Expected output should end with a clean destruction summary similar to:
 Destroy complete! Resources: 9 destroyed.
 ```
 
-This removes the transient VPC, EC2 instance, IAM role, security groups, and any associated validation resources created for the test run.
+This removes the transient VPC, EC2 instance, IAM role, security groups, the demo data buckets with their uploaded files, and any associated validation resources created for the test run. The files under `data/` in the repo are not touched.
 
 ## Important notes
 

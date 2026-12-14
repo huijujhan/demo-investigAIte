@@ -42,3 +42,16 @@ output "alb_dns_name" {
   description = "DNS name for the ALB if enabled."
   value       = var.enable_alb ? aws_lb.app[0].dns_name : null
 }
+
+output "demo_data_buckets" {
+  description = "Demo data bucket name for each dataset."
+  value       = { for name, bucket in aws_s3_bucket.demo_data : name => bucket.bucket }
+}
+
+output "demo_data_file_counts" {
+  description = "Number of files uploaded for each dataset."
+  value = {
+    for name in keys(local.demo_datasets) :
+    name => length([for f in values(local.demo_files) : f if f.dataset == name])
+  }
+}
