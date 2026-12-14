@@ -1,46 +1,28 @@
-output "vpc_id" {
-  description = "VPC ID for the deployed environment."
-  value       = aws_vpc.main.id
+output "dotenv" {
+  description = "Contents for the app's .env file. Write it with: terraform output -raw dotenv > ../.env"
+  value       = <<-EOT
+    AWS_REGION=${var.aws_region}
+    ARCOS_LAMBDA_NAME=${aws_lambda_function.this["arcos"].function_name}
+    DEA6_LAMBDA_NAME=${aws_lambda_function.this["dea6"].function_name}
+    INTENT_MODEL_ID=${var.model_id}
+    EXPLAIN_MODEL_ID=${var.model_id}
+    REPORT_MODEL_ID=${var.model_id}
+  EOT
 }
 
-output "public_subnet_ids" {
-  description = "Public subnet IDs."
-  value       = aws_subnet.public[*].id
+output "lambda_functions" {
+  description = "Lambda function names."
+  value       = { for key, fn in aws_lambda_function.this : key => fn.function_name }
 }
 
-output "private_subnet_ids" {
-  description = "Private subnet IDs."
-  value       = aws_subnet.private[*].id
+output "knowledge_base_ids" {
+  description = "Bedrock knowledge base IDs."
+  value       = { for key, kb in aws_bedrockagent_knowledge_base.this : key => kb.id }
 }
 
-output "ec2_instance_id" {
-  description = "EC2 instance ID for the Streamlit app host."
-  value       = aws_instance.app.id
-}
-
-output "ec2_public_ip" {
-  description = "EC2 public IP address, if present."
-  value       = aws_instance.app.public_ip
-}
-
-output "instance_profile_name" {
-  description = "IAM role profile used by the EC2 application host."
-  value       = aws_iam_instance_profile.ec2_app_profile.name
-}
-
-output "cloudwatch_log_group" {
-  description = "CloudWatch log group for application logs."
-  value       = aws_cloudwatch_log_group.application.name
-}
-
-output "artifact_bucket" {
-  description = "Optional S3 artifact bucket name."
-  value       = var.create_artifacts_bucket ? aws_s3_bucket.artifacts[0].bucket : null
-}
-
-output "alb_dns_name" {
-  description = "DNS name for the ALB if enabled."
-  value       = var.enable_alb ? aws_lb.app[0].dns_name : null
+output "data_source_ids" {
+  description = "Knowledge base data source IDs, for checking or re-running a sync."
+  value       = { for key, ds in aws_bedrockagent_data_source.this : key => ds.data_source_id }
 }
 
 output "demo_data_buckets" {
@@ -48,10 +30,7 @@ output "demo_data_buckets" {
   value       = { for name, bucket in aws_s3_bucket.demo_data : name => bucket.bucket }
 }
 
-output "demo_data_file_counts" {
-  description = "Number of files uploaded for each dataset."
-  value = {
-    for name in keys(local.demo_datasets) :
-    name => length([for f in values(local.demo_files) : f if f.dataset == name])
-  }
+output "athena_results_bucket" {
+  description = "Bucket that holds Athena query results."
+  value       = aws_s3_bucket.athena_results.bucket
 }

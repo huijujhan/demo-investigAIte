@@ -1,11 +1,15 @@
 import boto3
 import json
+import os
 
-bedrock       = boto3.client("bedrock-runtime",       region_name="us-east-1")
-bedrock_agent = boto3.client("bedrock-agent-runtime", region_name="us-east-1")
+# Settings come from the function's environment, which Terraform fills in.
+# Lambda sets AWS_REGION itself.
+REGION   = os.environ.get("AWS_REGION", "us-east-1")
+MODEL_ID = os.environ.get("MODEL_ID", "us.anthropic.claude-sonnet-4-6")
+KB_ID    = os.environ["KB_ID"]  # Bedrock knowledge base to search
 
-MODEL_ID = "us.anthropic.claude-sonnet-4-6"
-KB_ID    = "I6VDE6D2KV"   # ← replace with your Bedrock KB ID
+bedrock       = boto3.client("bedrock-runtime",       region_name=REGION)
+bedrock_agent = boto3.client("bedrock-agent-runtime", region_name=REGION)
 
 SYSTEM_PROMPT = """You are a regulatory expert on the Code of Federal Regulations (CFR).
 Answer questions accurately using the retrieved CFR content provided to you.

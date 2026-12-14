@@ -16,12 +16,10 @@ Files are uploaded to the root of each bucket with the same name they have here.
 
 `ARCOS.csv` is a subset of the publicly released ARCOS transaction data. The CFR extract is a United States government publication. The reports in `dea6-reports/` are fictional and were written for the demo. They are not real investigative records. The names, registration numbers and places in them are invented, so they do not match any registrant in `ARCOS.csv`, and any resemblance to a real person or business is unintended.
 
-## After the upload
+## How it is used
 
-Terraform uploads the files but does not index them. Once `terraform apply` finishes, create the Athena table and the two knowledge bases as described in [lambda/README.md](../lambda/README.md).
-
-The bucket names are in the `demo_data_buckets` output of `terraform output`.
+Terraform builds the Athena table over the `arcos` bucket and a knowledge base over each of the other two, then starts a sync so the knowledge bases read the files. The bucket names are in the `demo_data_buckets` output of `terraform output`.
 
 ## Changing the data
 
-Add, replace or remove files in these folders and run `terraform apply` again. Terraform uploads what changed and removes what was deleted. Then sync the knowledge bases again.
+Add, replace or remove files in these folders and run `terraform apply` again. Terraform uploads what changed, removes what was deleted and starts a new sync.

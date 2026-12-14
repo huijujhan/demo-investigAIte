@@ -3,8 +3,12 @@ import os
 from typing import Iterable, Optional
 
 import boto3
+from dotenv import load_dotenv
 
-AWS_REGION = os.getenv("AWS_REGION", "us-east-2")
+# Load .env before the settings below are read.
+load_dotenv()
+
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
 ARCOS_LAMBDA_NAME = os.getenv("ARCOS_LAMBDA_NAME", "arcos-nl-sql-handler")
 DEA6_LAMBDA_NAME = os.getenv("DEA6_LAMBDA_NAME", "dea6-bedrock-kb-handler")
 INTENT_MODEL_ID = os.getenv("INTENT_MODEL_ID", "us.anthropic.claude-sonnet-4-6")

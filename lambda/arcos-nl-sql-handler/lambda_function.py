@@ -1,13 +1,17 @@
 import boto3
 import json
+import os
 import time
 
-bedrock = boto3.client("bedrock-runtime", region_name="us-east-1")
-athena  = boto3.client("athena",          region_name="us-east-1")
+# Settings come from the function's environment, which Terraform fills in.
+# Lambda sets AWS_REGION itself.
+REGION          = os.environ.get("AWS_REGION", "us-east-1")
+MODEL_ID        = os.environ.get("MODEL_ID", "us.anthropic.claude-sonnet-4-6")
+ATHENA_DATABASE = os.environ.get("ATHENA_DATABASE", "arcos_db")
+ATHENA_OUTPUT   = os.environ["ATHENA_OUTPUT"]  # s3://bucket/prefix/ for query results
 
-MODEL_ID        = "us.anthropic.claude-sonnet-4-6"
-ATHENA_DATABASE = "arcos_db"
-ATHENA_OUTPUT   = "s3://investigaite-demo-arcos-1/athena-results/"
+bedrock = boto3.client("bedrock-runtime", region_name=REGION)
+athena  = boto3.client("athena",          region_name=REGION)
 
 # ── Schema ─────────────────────────────────────────────────────────────────────
 SCHEMA_CONTEXT = """

@@ -25,3 +25,6 @@ __pycache__/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Lambda packages built by Terraform
+terraform/.build/
